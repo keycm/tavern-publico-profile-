@@ -11,6 +11,12 @@ if (!isset($_SESSION['loggedin']) || $_SESSION['loggedin'] !== true) {
 if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_FILES["avatarFile"])) {
     $user_id = $_SESSION['user_id'];
     $target_dir = "uploads/avatars/";
+
+    // Ensure the target directory exists
+    if (!is_dir($target_dir)) {
+        mkdir($target_dir, 0777, true);
+    }
+
     $file = $_FILES["avatarFile"];
     $file_extension = strtolower(pathinfo($file["name"], PATHINFO_EXTENSION));
     $new_filename = uniqid('', true) . '.' . $file_extension;
