@@ -249,7 +249,7 @@ if (!empty($user['birthday_last_updated'])) {
             <div class="profile-header">
                 <div class="profile-avatar-container">
                     <img src="<?= htmlspecialchars($avatar_path) ?>" alt="My Avatar" class="profile-avatar">
-                    <form action="upload_avatar.php" method="post" enctype="multipart/form-data" class="upload-avatar-form">
+                    <form action="upload_avatar" method="post" enctype="multipart/form-data" class="upload-avatar-form">
                         <label for="avatarFile" class="upload-label"><i class="fas fa-upload"></i> Change Avatar</label>
                         <input type="file" name="avatarFile" id="avatarFile" onchange="this.form.submit()">
                     </form>
@@ -424,7 +424,7 @@ if (!empty($user['birthday_last_updated'])) {
                 // --- END MODIFIED ---
                 
                 try {
-                    const response = await fetch('update_profile.php', { method: 'POST', body: formData });
+                    const response = await fetch('update_profile', { method: 'POST', body: formData });
                     const result = await response.json();
                     
                     if(result.success) {
@@ -460,7 +460,7 @@ if (!empty($user['birthday_last_updated'])) {
             const formData = new FormData();
             formData.append('reservation_id', id);
             try {
-                const response = await fetch('cancel_reservation.php', { method: 'POST', body: formData });
+                const response = await fetch('cancel_reservation', { method: 'POST', body: formData });
                 const result = await response.json();
                 if (result.success) {
                     const row = buttonElement.closest('tr');

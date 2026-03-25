@@ -39,6 +39,15 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_FILES["avatarFile"])) {
     if (!in_array($file_extension, $allowed_types)) {
         die("Error: Sorry, only JPG, JPEG, PNG & GIF files are allowed.");
     }
+
+    $finfo = finfo_open(FILEINFO_MIME_TYPE);
+    $mime = finfo_file($finfo, $file["tmp_name"]);
+    finfo_close($finfo);
+
+    $allowed_mimes = ['image/jpeg', 'image/png', 'image/gif'];
+    if (!in_array($mime, $allowed_mimes)) {
+        die("Error: Invalid image format.");
+    }
     
     // --- Upload File and Update Database ---
     if (move_uploaded_file($file["tmp_name"], $target_file)) {
@@ -50,7 +59,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_FILES["avatarFile"])) {
                 // Update session variable
                 $_SESSION['avatar'] = $target_file;
                 // Redirect back to profile page on success
-                header('Location: profile.php?status=success');
+                header('Location: profile?status=success');
                 exit;
             }
         }
