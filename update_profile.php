@@ -13,7 +13,7 @@ if (!isset($_SESSION['loggedin']) || !isset($_SESSION['user_id'])) {
 
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $user_id = $_SESSION['user_id'];
-    
+
     // Get data for validation
     $birthday = trim($_POST['birthday'] ?? '');
     $mobile = trim($_POST['mobile'] ?? '');
@@ -31,7 +31,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         }
         mysqli_stmt_close($stmt_get_user);
     }
-    
+
     if (!$user) {
         $response['message'] = 'User not found.';
         echo json_encode($response);
@@ -59,7 +59,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     // Birthday Validation (60-day lock & empty string fix)
     $db_birthday = $user['birthday'] ?? '';
     $birthday_changed = ($birthday !== $db_birthday);
-    
+
     if ($birthday_changed) {
         $allow_update = false;
         if (empty($user['birthday_last_updated'])) {
@@ -118,15 +118,9 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $types .= "i";
 
     if ($stmt = mysqli_prepare($link, $sql)) {
-        // Safe binding for PHP 7.2 (Passing by reference)
-        $bind_params = [];
-        $bind_params[] = &$types;
-        for ($i = 0; $i < count($params); $i++) {
-            $bind_params[] = &$params[$i];
-        }
-        
-        call_user_func_array([$stmt, 'bind_param'], $bind_params);
-        
+        // Safe binding for PHP 8+ using the splat operator
+        mysqli_stmt_bind_param($stmt, $types, ...$params);
+
         if (mysqli_stmt_execute($stmt)) {
             $response['success'] = true;
             $response['message'] = 'Your account settings have been saved.';

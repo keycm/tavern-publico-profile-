@@ -11,6 +11,12 @@ if (!isset($_SESSION['loggedin']) || $_SESSION['loggedin'] !== true) {
 if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_FILES["avatarFile"])) {
     $user_id = $_SESSION['user_id'];
     $target_dir = "uploads/avatars/";
+
+    // Ensure the target directory exists
+    if (!is_dir($target_dir)) {
+        mkdir($target_dir, 0777, true);
+    }
+
     $file = $_FILES["avatarFile"];
     $file_extension = strtolower(pathinfo($file["name"], PATHINFO_EXTENSION));
     $new_filename = uniqid('', true) . '.' . $file_extension;
@@ -33,6 +39,15 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_FILES["avatarFile"])) {
     if (!in_array($file_extension, $allowed_types)) {
         die("Error: Sorry, only JPG, JPEG, PNG & GIF files are allowed.");
     }
+
+    $finfo = finfo_open(FILEINFO_MIME_TYPE);
+    $mime = finfo_file($finfo, $file["tmp_name"]);
+    finfo_close($finfo);
+
+    $allowed_mimes = ['image/jpeg', 'image/png', 'image/gif'];
+    if (!in_array($mime, $allowed_mimes)) {
+        die("Error: Invalid image format.");
+    }
     
     // --- Upload File and Update Database ---
     if (move_uploaded_file($file["tmp_name"], $target_file)) {
@@ -44,7 +59,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_FILES["avatarFile"])) {
                 // Update session variable
                 $_SESSION['avatar'] = $target_file;
                 // Redirect back to profile page on success
-                header('Location: profile.php?status=success');
+                header('Location: profile?status=success');
                 exit;
             }
         }
